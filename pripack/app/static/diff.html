@@ -1,0 +1,76 @@
+<!-- File: pripack/app/static/diff.html -->
+<!-- Version: v1.11.0 (inherits the lighter app.css) -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PriPack — Diff Viewer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/PriPack_Logo.png" />
+    <link rel="stylesheet" href="https://unpkg.com/diff2html/bundles/css/diff2html.min.css" />
+    <link rel="stylesheet" href="/app.css?v=1.11.0" />
+    <style>
+      body { padding: 14px; }
+      .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom: 10px; }
+      .toolbar .mono { font-family: var(--mono); }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar panel glass">
+      <img src="/img/PriPack_Logo.png" class="logo" alt="PriPack logo" />
+      <button id="openGraph" class="secondary">← Back to Graph</button>
+      <div class="spacer"></div>
+      <span class="label">repo</span> <code id="repo" class="mono"></code>
+      <span class="label">A</span> <code id="a" class="mono"></code>
+      <span>→</span>
+      <span class="label">B</span> <code id="b" class="mono"></code>
+      <div class="spacer"></div>
+      <button id="downloadBtn" class="secondary">Download .patch</button>
+      <button id="copyBtn" class="secondary">Copy raw</button>
+    </div>
+
+    <div id="diff" class="d2h-wrapper panel glass" style="padding:10px;"></div>
+
+    <script src="https://unpkg.com/diff2html/bundles/js/diff2html.min.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const repo = params.get("repo_git_path") || "";
+      const a = params.get("a") || "";
+      const b = params.get("b") || "";
+      document.getElementById("repo").textContent = repo;
+      document.getElementById("a").textContent = (a||"").slice(0,10);
+      document.getElementById("b").textContent = (b||"").slice(0,10);
+
+      async function load() {
+        const url = `/api/git/diff?repo_git_path=${encodeURIComponent(repo)}&a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
+        const res = await fetch(url);
+        const text = await res.text();
+        const target = document.getElementById("diff");
+        target.innerHTML = Diff2Html.html(text, { drawFileList: true, matching: "lines", outputFormat: "side-by-side" });
+      }
+
+      function downloadPatch() {
+        const url = `/api/git/diff?repo_git_path=${encodeURIComponent(repo)}&a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
+        fetch(url).then(r => r.text()).then(t => {
+          const blob = new Blob([t], { type: "text/plain" });
+          const aTag = document.createElement("a");
+          aTag.href = URL.createObjectURL(blob);
+          aTag.download = `diff_${(a||'').slice(0,10)}..${(b||'').slice(0,10)}.patch`;
+          aTag.click();
+          URL.revokeObjectURL(aTag.href);
+        });
+      }
+
+      function copyRaw() {
+        const url = `/api/git/diff?repo_git_path=${encodeURIComponent(repo)}&a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
+        fetch(url).then(r => r.text()).then(t => navigator.clipboard.writeText(t));
+      }
+
+      document.getElementById("openGraph").onclick = () => location.href = "/";
+      document.getElementById("downloadBtn").onclick = downloadPatch;
+      document.getElementById("copyBtn").onclick = copyRaw;
+
+      load();
+    </script>
+  </body>
+</html>

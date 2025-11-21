@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PriPack — Interactive Sequence Diagram</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.9.0/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 1rem; background: #fafafa; }
+    .mermaid { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 1rem; }
+  </style>
+</head>
+<body>
+<h2>PriPack System Flow — Sequence Diagram</h2>
+
+<div class="mermaid" id="diagram">
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant FE as Frontend (Browser UI)
+    participant API as FastAPI App (/api/*)
+    participant FS as FS Router (/api/fs)
+    participant G as Git Router (/api/git)
+    participant B as Builds Router (/api/builds)
+    participant PKG as Packager (worktree + zip)
+    participant CLI as Git CLI
+    participant OS as File System
+
+    rect rgb(245,245,245)
+    Note over U, FE: Start — User opens PriPack UI (index.html)
+    U->>FE: Enter/Select .git path
+    FE->>FS: GET /api/fs/list?path=/abs/path&amp;hidden=false
+    FS->>OS: listdir(path), filter &amp; guard (/proc,/sys)
+    OS-->>FS: directory entries
+    FS-->>FE: "Response { path, entries[] }"
+    end
+
+    rect rgb(240,250,255)
+    Note over FE, G: Load repository metadata &amp; DAG
+    FE->>G: "POST /api/git/load { repo_git_path, max_commits }"
+    G->>CLI: git for-each-ref
+    G->>CLI: git show --pretty=...
+    G->>CLI: git log --graph-like traversal
+    CLI-->>G: refs + commits + parents
+    G-->>FE: "GitLoadResponse { repo_root, branches[], nodes[], edges[] }"
+    FE->>FE: Render D3 graph
+    end
+
+    rect rgb(255,250,240)
+    Note over U, FE: Inspect changes between commits A..B
+    U->>FE: Select Branch, Commit A, Commit B
+    FE->>G: "GET /api/git/difffiles?repo_git_path=&amp;a=&amp;b="
+    G->>CLI: git diff --name-status A B
+    CLI-->>G: status lines
+    G-->>FE: "DiffFilesResponse { files: [...] }"
+
+    alt User opens per-file diff
+      FE->>G: "GET /api/git/difftext?repo_git_path=&amp;a=&amp;b=&amp;path=&lt;file&gt;"
+      G->>CLI: git diff -U3 A B -- &lt;file&gt;
+      CLI-->>G: unified diff
+      G-->>FE: diff text
+    else Full diff (all files)
+      FE->>G: "GET /api/git/difftext?repo_git_path=&amp;a=&amp;b="
+      G->>CLI: git diff -U3 A B
+      G-->>FE: diff text
+    end
+    end
+
+    rect rgb(245,255,245)
+    Note over U, B: Package current branch tip into ZIP
+    FE->>B: "POST /api/builds/branch { repo_git_path, branch }"
+    B->>PKG: create_zip_from_branch
+    PKG->>CLI: git worktree add --detach &lt;tmp&gt; &lt;branch&gt;
+    PKG->>CLI: git ls-files
+    PKG->>OS: read files
+    PKG->>OS: write ZIP + manifest.json
+    PKG->>CLI: git worktree remove --force &lt;tmp&gt;
+    PKG-->>B: "PackStats { files, size }"
+    B-->>FE: "BuildFromBranchResponse { pack_id, filename, url }"
+    FE->>B: "GET /api/builds/download/{pack_id}"
+    B-->>FE: application/zip
+    end
+
+    rect rgb(235,245,255)
+    Note over FE, API: Optional health check
+    FE->>API: "GET /api/health"
+    API-->>FE: "{ status:'ok', version:'1.6.3' }"
+    end
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true });
+
+  // Link map to your running FastAPI service at 127.0.0.1:8000
+  const BASE = "http://127.0.0.1:8000";
+  const LINKS = {
+    "GET /api/fs/list?path=/abs/path&hidden=false": BASE + "/api/fs/list?path=/abs/path&hidden=false",
+    "POST /api/git/load { repo_git_path, max_commits }": BASE + "/api/git/load",
+    "GET /api/git/difffiles?repo_git_path=&a=&b=": BASE + "/api/git/difffiles",
+    "GET /api/git/difftext?repo_git_path=&a=&b=&path=<file>": BASE + "/api/git/difftext",
+    "GET /api/git/difftext?repo_git_path=&a=&b=": BASE + "/api/git/difftext",
+    "POST /api/builds/branch { repo_git_path, branch }": BASE + "/api/builds/branch",
+    "GET /api/builds/download/{pack_id}": BASE + "/api/builds/download/demo-pack-id",
+    "GET /api/health": BASE + "/api/health"
+  };
+
+  window.addEventListener('load', () => {
+    const svg = document.querySelector('#diagram svg');
+    if (!svg) return;
+    svg.querySelectorAll('.messageText').forEach(node => {
+      const label = node.textContent.trim().replace(/^"|"$/g, ''); // strip quotes
+      if (LINKS[label]) {
+        const a = document.createElementNS('http://www.w3.org/2000/svg', 'a');
+        a.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', LINKS[label]);
+        a.setAttribute('target', '_blank');
+        a.appendChild(node.cloneNode(true));
+        node.replaceWith(a);
+        a.querySelector('text').setAttribute('style','text-decoration:underline;cursor:pointer;');
+      }
+    });
+  });
+</script>
+</body>
+</html>

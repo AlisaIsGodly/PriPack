@@ -1,0 +1,97 @@
+<!-- File: pripack/app/static/index.html -->
+<!-- Version: v1.12.0 -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PriPack — Git Graph</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/PriPack_Logo.png" />
+    <link rel="stylesheet" href="/app.css?v=1.12.0" />
+    <script defer src="https://unpkg.com/d3@7/dist/d3.min.js"></script>
+    <!-- JS unchanged; keep last version -->
+    <script defer src="/app.js?v=1.11.6"></script>
+  </head>
+  <body class="macos">
+    <header class="topbar glass">
+      <div class="left">
+        <img src="/img/PriPack_Logo.png" alt="PriPack logo" class="logo" />
+        <h1 class="title">PriPack</h1>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel glass">
+        <!-- Row 1: repo path -->
+        <div class="row row-main">
+          <label for="gitPath" class="label">.git path</label>
+          <input id="gitPath" class="input mono grow" placeholder="/abs/path/to/repo/.git" />
+          <button id="browseBtn" class="secondary">Browse…</button>
+          <button id="loadBtn" class="primary">Load</button>
+        </div>
+
+        <!-- Row 2: branch & commit selection -->
+        <div class="row row-branch">
+          <label for="branchSelect" class="label">Branch</label>
+          <select id="branchSelect" class="input"><option value="">(none)</option></select>
+
+          <label for="commitSelect" class="label">Commit</label>
+          <select id="commitSelect" class="input mono grow"><option value="">(select a commit)</option></select>
+
+          <button id="downloadCommitBtn" class="secondary" title="Download selected commit as ZIP (with manifest.json)">Download ZIP</button>
+        </div>
+
+        <!-- Row 3: compare (B first, then A) -->
+        <div class="row row-compare">
+          <label class="label">Compare</label>
+          <select id="commitB" class="input mono grow"><option value="">(newer/target)</option></select>
+          <button id="swapBtn" class="secondary" title="Swap B and A">↔︎</button>
+          <select id="commitA" class="input mono grow"><option value="">(older/base)</option></select>
+          <button id="viewDiffBtn" class="secondary" title="Open visual diff viewer">Open Diff Viewer</button>
+          <button id="downloadBtn" class="secondary" title="Download A..B as .patch">Download .patch</button>
+        </div>
+
+        <!-- Commit text fields -->
+        <div class="row">
+          <label class="label" for="commitMsg">Message</label>
+          <textarea id="commitMsg" class="textarea grow" placeholder="Commit subject/body will appear here"></textarea>
+        </div>
+        <div class="row">
+          <label class="label" for="commitDetails">Details</label>
+          <textarea id="commitDetails" class="textarea grow" readonly></textarea>
+        </div>
+
+        <div id="meta" class="meta"></div>
+        <div id="graph" class="graph"></div>
+      </section>
+    </main>
+
+    <!-- Repo Browser Modal -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-inner glass">
+        <div class="modal-header">
+          <div class="title">Select repository</div>
+          <button id="closeModal" class="secondary">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <select id="roots" class="input" style="min-width:260px"></select>
+            <button id="goRoot" class="secondary">Open</button>
+          </div>
+          <div class="row">
+            <input id="curPath" class="input mono grow" />
+            <button id="goUp" class="secondary">Up</button>
+          </div>
+          <div id="dirList" class="dir-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="useThisDir" class="primary">Use this folder’s .git</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer glass">
+      <span>Local-only tool. No data leaves your machine.</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+# File: pyproject.toml
+# Version: v1.6.2
+
+[project]
+name = "pripack"
+version = "1.7.2"
+description = "PriPack — package a Git repo into a portable zip with a simple FastAPI UI."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "PriPack Maintainers" }]
+license = "MIT"
+
+dependencies = [
+  "fastapi>=0.111.0",
+  "uvicorn[standard]>=0.29.0",
+  "pydantic>=2.6.0",
+  "pydantic-settings>=2.3.0",
+  "SQLAlchemy>=2.0.29",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "httpx>=0.27.0",
+  "anyio>=4.3.0",
+  "pytest-asyncio>=0.23.6",
+  "ruff>=0.5.0",
+  "black>=24.4.0",
+  "mypy>=1.10.0",
+]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+# Explicitly include only our package to avoid "Multiple top-level packages" issues.
+include = ["pripack*"]
+exclude = ["tests*", "artifacts*", "backup*", "dist*", "build*"]
+
+[tool.setuptools.package-data]
+"pripack" = ["app/static/*", "app/static/**/*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true

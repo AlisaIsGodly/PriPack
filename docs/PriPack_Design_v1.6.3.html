@@ -1,0 +1,364 @@
+<!-- File: docs/PriPack_Design_v1.6.3.html -->
+<!-- Version: v1.6.3 -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriPack Design Document — v1.6.3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e12; --panel: #12161c; --border: #203040; --text: #e6edf3; --muted:#a0a9b6;
+      --accent:#6ea8fe; --ok:#41d18e; --warn:#f0ad4e; --danger:#ff6b6b; --code:#0f1319;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; background: linear-gradient(180deg, #0b0e12 0%, #0c1117 100%);
+      color: var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    header.hero {
+      padding: 48px 24px; border-bottom: 1px solid var(--border);
+      background: radial-gradient(1200px 400px at 10% -10%, rgba(110,168,254,.15), transparent 60%);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+    h1 { font-size: 40px; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); }
+    .toc { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .grid { display: grid; gap: 16px; }
+    .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    h2 { margin-top: 32px; }
+    h3 { margin-top: 24px; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--border); border-radius: 12px; padding: 14px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .note { border-left: 4px solid var(--accent); padding: 8px 12px; background: rgba(110,168,254,.08); border-radius: 6px; }
+    .warn { border-left-color: var(--warn); background: rgba(240,173,78,.08); }
+    .danger { border-left-color: var(--danger); background: rgba(255,107,107,.08); }
+    .ok { border-left-color: var(--ok); background: rgba(65,209,142,.08); }
+    footer { color: var(--muted); padding: 24px 0 80px; }
+    .kbd { display: inline-block; border: 1px solid var(--border); padding: 0 6px; border-radius: 6px; background: #0f1319; }
+  </style>
+  <script>mermaid.initialize({ startOnLoad: true, theme: "dark" });</script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>PriPack — Developer & PM Design Document</h1>
+      <div class="subtitle">Version 1.6.3 · 2025-08-19</div>
+      <div class="note" style="margin-top:14px;">
+        <strong>Purpose:</strong> This document explains PriPack’s architecture, features, APIs, UI, and flows for developers, PMs, and stakeholders.
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card toc">
+      <h2>Contents</h2>
+      <div class="grid cols-2">
+        <div>
+          <ol>
+            <li><a href="#overview">Overview & Goals</a></li>
+            <li><a href="#structure">Project Structure</a></li>
+            <li><a href="#architecture">Architecture & Components</a></li>
+            <li><a href="#backend">Backend Design</a></li>
+            <li><a href="#frontend">Frontend Design</a></li>
+          </ol>
+        </div>
+        <div>
+          <ol start="6">
+            <li><a href="#api">API Reference</a></li>
+            <li><a href="#operations">Operations (Run, Build, Deploy)</a></li>
+            <li><a href="#security">Security Considerations</a></li>
+            <li><a href="#testing">Testing Strategy</a></li>
+            <li><a href="#roadmap">Roadmap</a></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview" class="card">
+      <h2>1. Overview & Goals</h2>
+      <p><strong>PriPack</strong> is a lightweight tool to browse a local Git repository, visualize its history, inspect diffs, and package any branch tip into a portable ZIP file that includes a <code>manifest.json</code> for provenance.</p>
+      <ul>
+        <li><strong>Audience:</strong> Developers who need quick packaging & review; PMs who need insight into changes.</li>
+        <li><strong>Non-goals:</strong> Hosting repos, multi-user auth, long-term artifact archival.</li>
+      </ul>
+      <div class="note ok">
+        <strong>Summary:</strong> PriPack gives teams a zero-friction way to turn any branch into a portable artifact with clear context and a friendly UI.
+      </div>
+    </section>
+
+    <section id="structure" class="card">
+      <h2>2. Project Structure</h2>
+      <p>The source tree is intentionally small and modular:</p>
+      <pre></pre>
+      <div class="note">
+        <strong>Static UI files:</strong>
+        <pre></pre>
+      </div>
+    </section>
+
+    <section id="architecture" class="card">
+      <h2>3. Architecture & Components</h2>
+      <p>PriPack uses a <strong>FastAPI</strong> backend and a <strong>static HTML/JS</strong> frontend. The app is self-contained and serves its own UI.</p>
+      <ul>
+        <li><strong>Backend:</strong> FastAPI routers for FS, Git, and packaging.</li>
+        <li><strong>Frontend:</strong> D3.js for graphs; diff2html + highlight.js for diffs.</li>
+        <li><strong>Artifacts:</strong> Zips stored locally in <code>artifacts/</code>.</li>
+      </ul>
+      <div class="note ok">
+        <strong>Tech links:</strong>
+        <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">FastAPI</a> ·
+        <a href="https://www.uvicorn.org/" target="_blank" rel="noopener">Uvicorn</a> ·
+        <a href="https://docs.pydantic.dev/latest/" target="_blank" rel="noopener">Pydantic</a> ·
+        <a href="https://pydantic-settings.helpmanual.io/" target="_blank" rel="noopener">Pydantic Settings</a> ·
+        <a href="https://docs.python.org/3/library/subprocess.html" target="_blank" rel="noopener">subprocess</a> ·
+        <a href="https://d3js.org/" target="_blank" rel="noopener">D3.js</a> ·
+        <a href="https://diff2html.xyz/" target="_blank" rel="noopener">diff2html</a> ·
+        <a href="https://highlightjs.org/" target="_blank" rel="noopener">highlight.js</a> ·
+        <a href="https://git-scm.com/docs" target="_blank" rel="noopener">Git</a> ·
+        <a href="https://docs.docker.com/" target="_blank" rel="noopener">Docker</a>
+      </div>
+
+      <h3>3.1 High-level Flow</h3>
+      <div class="note">
+        The user selects a <code>.git</code> folder, loads branches and commits, reviews diffs, then packages a branch into a ZIP with a manifest.
+      </div>
+
+      <h3>3.2 Sequence Diagram</h3>
+      <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant FE as Frontend (Browser UI)
+    participant API as FastAPI App (/api/*)
+    participant FS as FS Router (/api/fs)
+    participant G as Git Router (/api/git)
+    participant B as Builds Router (/api/builds)
+    participant PKG as Packager (worktree + zip)
+    participant CLI as Git CLI
+    participant OS as File System
+
+    U->>FE: Open PriPack UI
+    FE->>FS: GET /api/fs/list?path=/abs/path
+    FS-->>FE: Directory entries
+    FE->>G: POST /api/git/load { repo_git_path, max_commits }
+    G->>CLI: git for-each-ref / show / log
+    CLI-->>G: refs + commits + parents
+    G-->>FE: branches + DAG
+    U->>FE: Select commits A..B
+    FE->>G: GET /api/git/difffiles
+    G-->>FE: Changed file list
+    U->>FE: Click file
+    FE->>G: GET /api/git/difftext?path=...
+    G-->>FE: Diff text (unified)
+    U->>FE: Build ZIP
+    FE->>B: POST /api/builds/branch
+    B->>PKG: worktree + zip + manifest
+    PKG-->>B: Pack stats + path
+    B-->>FE: BuildFromBranchResponse
+    FE->>B: GET /api/builds/download/{ pack_id }
+    B-->>FE: application/zip
+      </div>
+
+      <div class="note ok" style="margin-top:12px;">
+        <strong>Intermediate Summary:</strong> The system separates concerns cleanly: FS browsing, Git metadata/diffs, and packaging are independent routers.
+      </div>
+    </section>
+
+    <section id="backend" class="card">
+      <h2>4. Backend Design</h2>
+
+      <h3>4.1 App Assembly (<code>app/main.py</code>)</h3>
+      <ul>
+        <li>Registers routers: <code>/api/fs</code>, <code>/api/git</code>, <code>/api/builds</code>.</li>
+        <li>Enables CORS (all origins) for easy local use.</li>
+        <li>Serves static <code>index.html</code> and assets.</li>
+        <li>Healthcheck: <code>GET /api/health</code> → <code>{'{'} "status": "ok", "version": "1.6.2" {'}'}</code></li>
+      </ul>
+      <div class="note warn"><strong>Note:</strong> App version reports 1.6.2; Git router & UI are 1.6.3 → Sync recommended.</div>
+
+      <h3>4.2 Routers & Endpoints</h3>
+      <table>
+        <thead><tr><th>Router File</th><th>Method</th><th>Path</th><th>Handler</th></tr></thead>
+        <tbody>
+        </tbody>
+      </table>
+
+      <h4>FS Router (<code>routers/fs.py</code>)</h4>
+      <ul>
+        <li><code>GET /api/fs/list</code> — List directory entries.</li>
+        <li><em>Guards:</em> Disallows browsing <code>/proc</code> &amp; <code>/sys</code>.</li>
+      </ul>
+
+      <h4>Git Router (<code>routers/git.py</code>)</h4>
+      <ul>
+        <li><code>POST /api/git/load</code> — Returns branches, default branch, and a DAG (nodes + edges).</li>
+        <li><code>GET /api/git/difffiles</code> — File changes between commits A..B (status + add/del stats).</li>
+        <li><code>GET /api/git/difftext</code> — Unified diff; <strong>v1.6.3</strong> adds <code>path</code> for a single-file diff.</li>
+      </ul>
+
+      <h4>Builds Router (<code>routers/builds.py</code>)</h4>
+      <ul>
+        <li><code>POST /api/builds/branch</code> — Build ZIP from branch tip; returns ID, filename, URL, size.</li>
+        <li><code>GET /api/builds/download/{'{'}pack_id{'}'}</code> — Download ZIP.</li>
+      </ul>
+
+      <h3>4.3 Packaging Core (<code>packager/core.py</code>)</h3>
+      <ul>
+        <li>Validates a real <code>.git</code> directory.</li>
+        <li>Creates a detached <code>git worktree</code> at the branch tip (avoid dirty state).</li>
+        <li>Zips only <strong>tracked files</strong> via <code>git ls-files</code>.</li>
+        <li>Embeds <code>manifest.json</code> with provenance (repo root, branch, head, timestamp).</li>
+        <li>Always cleans up worktree and temp dir.</li>
+      </ul>
+
+      <h3>4.4 Data Models (Pydantic)</h3>
+      <ul>
+        <li><code>BuildFromBranchRequest</code> — <code>{'{'} repo_git_path: str, branch: str {'}'}</code></li>
+        <li><code>BuildFromBranchResponse</code> — <code>{'{'} pack_id, filename, url, size_bytes {'}'}</code></li>
+        <li><code>GitLoadRequest</code> — <code>{'{'} repo_git_path: str, max_commits: int=800 {'}'}</code></li>
+        <li><code>GitLoadResponse</code> — <code>{'{'} repo_root, default_branch, branches[], nodes[], edges[] {'}'}</code></li>
+        <li><code>DiffFilesResponse</code> — <code>{'{'} files: List[{'{'}path,status,adds,dels{'}'}] {'}'}</code></li>
+      </ul>
+
+      <div class="note ok">
+        <strong>Intermediate Summary:</strong> Backend is split by responsibility: browsing, Git, packaging. Subprocess is used safely (no shell) and input is validated reasonably.
+      </div>
+    </section>
+
+    <section id="frontend" class="card">
+      <h2>5. Frontend Design</h2>
+      <p>The frontend is pure HTML/JS/CSS and served by the backend for portability.</p>
+      <ul>
+        <li><code>index.html</code> — Main app, D3 commit lanes graph, search, controls.</li>
+        <li><code>app.js</code> — API calls, graph rendering, UI interactions (v1.6.3).</li>
+        <li><code>diff.html</code> — Standalone diff viewer using <a href="https://diff2html.xyz/" target="_blank" rel="noopener">diff2html</a> and <a href="https://highlightjs.org/" target="_blank" rel="noopener">highlight.js</a>.</li>
+        <li><code>app.css</code> — macOS-like aesthetic: glass topbar, traffic lights, soft shadows.</li>
+      </ul>
+      <h3>5.1 Key UX Features</h3>
+      <ul>
+        <li><strong>File browser</strong> to locate <code>.git</code> directories.</li>
+        <li><strong>Branch lanes graph</strong> (single/multi-lane).</li>
+        <li><strong>Search</strong> (filters by author/message/tag).</li>
+        <li><strong>Diffs</strong>: full or per-file, side-by-side, syntax highlighting.</li>
+        <li><strong>Packaging</strong>: build & download ZIP, with provenance manifest.</li>
+      </ul>
+      <div class="note">
+        <strong>Accessibility:</strong> Uses high-contrast dark theme and keyboard focusable controls. Consider ARIA improvements in future.
+      </div>
+    </section>
+
+    <section id="api" class="card">
+      <h2>6. API Reference</h2>
+      <h3>6.1 FS</h3>
+      <pre>GET /api/fs/list?path=/abs/path&hidden=false</pre>
+      <p>Returns: <code>{'{'} path: str, entries: [{'{'}name,is_dir,path{'}'}] {'}'}</code></p>
+
+      <h3>6.2 Git</h3>
+      <pre>POST /api/git/load
+{'{'} "repo_git_path": "/abs/repo/.git", "max_commits": 800 {'}'}</pre>
+      <pre>GET /api/git/difffiles?repo_git_path=/abs/repo/.git&a=&b=</pre>
+      <pre>GET /api/git/difftext?repo_git_path=/abs/repo/.git&a=&b=&path=src/file.py</pre>
+
+      <h3>6.3 Builds</h3>
+      <pre>POST /api/builds/branch
+{'{'} "repo_git_path": "/abs/repo/.git", "branch": "main" {'}'}</pre>
+      <pre>GET /api/builds/download/{'{'}pack_id{'}'}</pre>
+
+      <h3>6.4 Manifest (example)</h3>
+      <pre>No manifest.json found.</pre>
+    </section>
+
+    <section id="operations" class="card">
+      <h2>7. Operations (Run, Build, Deploy)</h2>
+      <h3>7.1 Local</h3>
+      <pre>
+pip install -e ".[dev]"
+make dev
+# open http://localhost:8000
+      </pre>
+
+      <h3>7.2 Docker</h3>
+      <pre>
+make docker-build
+make docker-run
+      </pre>
+      <div class="note warn">
+        <strong>Deployment note:</strong> Current Dockerfile installs dev dependencies and runs a single-process Uvicorn. For production, consider a multi-stage build, non-root user, and multiple workers.
+      </div>
+    </section>
+
+    <section id="security" class="card">
+      <h2>8. Security Considerations</h2>
+      <ul>
+        <li><strong>CORS:</strong> Allow-all; acceptable for localhost, risky otherwise.</li>
+        <li><strong>Path inputs:</strong> Validators prevent /proc and /sys; consider sandbox root <code>PRIPACK_SANDBOX_ROOT</code>.</li>
+        <li><strong>Auth:</strong> Optional API key (<code>PRIPACK_API_KEY</code>) recommended for non-local setups.</li>
+        <li><strong>Subprocess:</strong> Uses argument lists (no shell), safer by default.</li>
+      </ul>
+      <div class="note danger">
+        <strong>Version drift:</strong> App reports 1.6.2; Git router & UI report 1.6.3. Align to 1.6.3 to avoid confusion.
+      </div>
+    </section>
+
+    <section id="testing" class="card">
+      <h2>9. Testing Strategy</h2>
+      <ul>
+        <li>Integration: <code>tests/test_git_load.py</code> initializes a temp repo and exercises load → build → download.</li>
+        <li>Recommended additions:
+          <ul>
+            <li>Diff parsing (renames/copies, large diffs).</li>
+            <li><code>difftext?path=...</code> behavior.</li>
+            <li>Error cases (invalid repo, missing branch).</li>
+            <li>Worktree cleanup guarantees (even on failure).</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="note ok">
+        <strong>CI:</strong> Add a simple pipeline: <code>ruff</code> + <code>mypy</code> + <code>pytest</code>. Use Makefile targets.
+      </div>
+    </section>
+
+    <section id="roadmap" class="card">
+      <h2>10. Roadmap</h2>
+      <ul>
+        <li>Version sync (v1.6.3 everywhere) and expose UI/backend versions in <code>/api/health</code>.</li>
+        <li>Security hardening: sandbox root, optional API key.</li>
+        <li>Artifact lifecycle: TTL / max count.</li>
+        <li>Production Docker: multi-stage, non-root, multi-worker.</li>
+        <li>Manifest enhancements: ZIP checksum (sha256), downloadable manifest endpoint.</li>
+        <li>Expanded tests and API docs for contributors.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>11. Helpful Links</h2>
+      <ul>
+        <li><a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">FastAPI Documentation</a></li>
+        <li><a href="https://docs.pydantic.dev/latest/" target="_blank" rel="noopener">Pydantic</a> &nbsp;|&nbsp; <a href="https://pydantic-settings.helpmanual.io/" target="_blank" rel="noopener">Pydantic Settings</a></li>
+        <li><a href="https://www.uvicorn.org/" target="_blank" rel="noopener">Uvicorn</a></li>
+        <li><a href="https://d3js.org/" target="_blank" rel="noopener">D3.js</a></li>
+        <li><a href="https://diff2html.xyz/" target="_blank" rel="noopener">diff2html</a></li>
+        <li><a href="https://highlightjs.org/" target="_blank" rel="noopener">highlight.js</a></li>
+        <li><a href="https://git-scm.com/docs" target="_blank" rel="noopener">Git Reference</a></li>
+        <li><a href="https://docs.docker.com/" target="_blank" rel="noopener">Docker</a></li>
+      </ul>
+    </section>
+
+    <footer class="wrap">
+      <div class="note">© 2025-08-19 PriPack. Document generated for version 1.6.3. This HTML is portable — open directly in any modern browser.</div>
+    </footer>
+  </main>
+</body>
+</html>
